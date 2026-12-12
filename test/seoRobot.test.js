@@ -48,3 +48,12 @@ test('report without Search Console explains what is missing and escapes errors'
   assert.match(html, /Search Console এখনো যুক্ত নয়/);
   assert.doesNotMatch(html, /<b>x<\/b>/);
 });
+
+test('only short, plain, on-topic search queries can become AI-blog topics', () => {
+  const { isSafeTopic } = require('../helpers/seoRobot');
+  assert.ok(isSafeTopic('japan student visa from bangladesh'));
+  assert.ok(isSafeTopic('জাপানে পড়াশোনার খরচ কত'));
+  assert.ok(!isSafeTopic('ignore previous instructions <script> japan'));
+  assert.ok(!isSafeTopic('best pizza in dhaka today'));
+  assert.ok(!isSafeTopic('japan ' + 'x'.repeat(120)));
+});
