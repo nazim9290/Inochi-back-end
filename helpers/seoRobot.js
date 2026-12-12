@@ -225,9 +225,11 @@ async function queueTopics(almost) {
   return queued;
 }
 
-const TOPIC_RE = /japan|japanese|jlpt|nat|coe|visa|student|study|school|scholarship|জাপান|জাপানি|ভিসা|পড়াশোনা|স্কলারশিপ|日本|留学/i;
+// EN: Whole words only (Bangla/Japanese words may take suffixes, so they match as prefixes).
+// BN: শুধু পূর্ণ শব্দ (বাংলা/জাপানি শব্দে প্রত্যয় যুক্ত হয়, তাই সেগুলো শুরু মিললেই চলে)।
+const TOPIC_RE = /(?<!\p{L})(?:japan|japanese|jlpt|visa|student|study|school|scholarship)(?!\p{L})|জাপান|ভিসা|পড়াশোনা|স্কলারশিপ|日本|留学/iu;
 function isSafeTopic(q) {
-  return q.length <= 100 && /^[\p{L}\p{M}\p{N} ?'-]+$/u.test(q) && TOPIC_RE.test(q);
+  return q.length <= 100 && q.trim().split(/\s+/).length <= 10 && /^[\p{L}\p{M}\p{N} ?'-]+$/u.test(q) && TOPIC_RE.test(q);
 }
 
 const esc = (s) =>

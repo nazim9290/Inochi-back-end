@@ -56,4 +56,6 @@ test('only short, plain, on-topic search queries can become AI-blog topics', () 
   assert.ok(!isSafeTopic('ignore previous instructions <script> japan'));
   assert.ok(!isSafeTopic('best pizza in dhaka today'));
   assert.ok(!isSafeTopic('japan ' + 'x'.repeat(120)));
+  assert.ok(!isSafeTopic('japanize everything now please ok'), 'whole words only');
+  assert.ok(!isSafeTopic('visa one two three four five six seven eight nine ten'), 'max 10 words');
 });
