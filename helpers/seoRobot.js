@@ -9,7 +9,7 @@
  *        - local searches (Badda, Gulshan, Uttara...) and where we rank.
  *     3. Asks Claude for better bn/en titles + descriptions for the weakest pages
  *        (applied by hand in Inochi-global/content/seo-meta.json).
- *     4. Queues up to 2 "almost there" searches a week as AI-blog topics.
+ *     4. Proposes up to 2 "almost there" searches a week as AI-blog topics (admin approves in the AI Blog page).
  *     History: logs/seo-robot.jsonl. Manual run:
  *     node -e "require('dotenv').config();require('./helpers/seoRobot').runSeoRobot().then(r=>console.log(r.summary))"
  * BN: সাপ্তাহিক SEO রোবট (সোমবার ১০:৩৭)। সার্চ ইঞ্জিনকে সবসময় নতুন খবর দেয়,
@@ -22,7 +22,7 @@
  *        - এলাকাভিত্তিক সার্চ (বাড্ডা, গুলশান, উত্তরা...) আর আমাদের অবস্থান।
  *     ৩. দুর্বল পেজগুলোর জন্য Claude-কে দিয়ে নতুন bn/en title + description লেখায়
  *        (হাতে বসাতে হয়: Inochi-global/content/seo-meta.json)।
- *     ৪. সপ্তাহে সর্বোচ্চ ২টা "প্রায় উপরে" সার্চ AI blog topic হিসেবে queue করে।
+ *     ৪. সপ্তাহে সর্বোচ্চ ২টা "প্রায় উপরে" সার্চ AI blog topic হিসেবে প্রস্তাব করে (admin AI Blog পেজে অনুমোদন দেন)।
  */
 
 const crypto = require('crypto');
@@ -204,8 +204,8 @@ async function suggestCopy(lowCtr) {
   }
 }
 
-// EN: Up to 2 "almost there" searches a week become AI-blog topics; a query is not re-queued within 120 days.
-// BN: সপ্তাহে সর্বোচ্চ ২টা "প্রায় উপরে" সার্চ AI blog topic হয়; একই সার্চ ১২০ দিনের মধ্যে আবার নয়।
+// EN: Up to 2 "almost there" searches a week are proposed as AI-blog topics (status 'review': nothing is written until an admin approves); a query is not re-proposed within 120 days.
+// BN: সপ্তাহে সর্বোচ্চ ২টা "প্রায় উপরে" সার্চ AI blog topic হিসেবে প্রস্তাব হয় (status 'review': admin অনুমোদন না দিলে কিছু লেখা হয় না); একই সার্চ ১২০ দিনের মধ্যে আবার নয়।
 async function queueTopics(almost) {
   const { BlogTopicQueue } = require('../models');
   const { Op } = require('sequelize');
@@ -219,7 +219,7 @@ async function queueTopics(almost) {
     if (!isSafeTopic(a.query)) continue;
     const exists = await BlogTopicQueue.findOne({ where: { topic: a.query, createdAt: { [Op.gte]: since } } });
     if (exists) continue;
-    await BlogTopicQueue.create({ topic: a.query, keywordsCsv: a.query });
+    await BlogTopicQueue.create({ topic: a.query, keywordsCsv: a.query, status: 'review' });
     queued.push(a.query);
   }
   return queued;
@@ -279,7 +279,10 @@ function reportHtml(run) {
       '<h3>🚀 প্রায় উপরে (৪-১৫ নম্বরে): একটু ভালো লেখায় প্রথম পাতায় উঠবে</h3>' +
         table(['সার্চ', 'পেজ', 'অবস্থান', 'দেখানো'], almost.map((r) => [esc(r.query), short(r.page), r.position, r.impressions]))
     );
-  if (queued.length) parts.push(`<p><strong>AI blog queue-তে যোগ হয়েছে:</strong><br/>${queued.map(esc).join('<br/>')}</p>`);
+  if (queued.length)
+    parts.push(
+      `<p><strong>AI blog-এর জন্য প্রস্তাবিত topic (admin অনুমোদন দিলে তবেই লেখা হবে: admin → AI Blog → ✓ অনুমোদন):</strong><br/>${queued.map(esc).join('<br/>')}</p>`
+    );
   return parts.join('');
 }
 

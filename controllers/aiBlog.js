@@ -39,6 +39,18 @@ exports.addQueueItem = async (req, res) => {
   }
 };
 
+// EN: Approve a robot-proposed topic ('review' → 'pending') so the daily scheduler may write it.
+// BN: রোবটের প্রস্তাবিত topic অনুমোদন ('review' → 'pending'), যাতে দৈনিক scheduler লিখতে পারে।
+exports.approveQueueItem = async (req, res) => {
+  try {
+    const [n] = await BlogTopicQueue.update({ status: 'pending' }, { where: { id: req.params.id, status: 'review' } });
+    if (!n) return res.status(404).json({ error: 'No topic waiting for approval with this id' });
+    res.json({ message: 'Approved' });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to approve' });
+  }
+};
+
 exports.deleteQueueItem = async (req, res) => {
   try {
     const n = await BlogTopicQueue.destroy({ where: { id: req.params.id } });

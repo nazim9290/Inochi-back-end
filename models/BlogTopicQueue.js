@@ -29,8 +29,10 @@ const BlogTopicQueue = sequelize.define(
     // BN: SEO-এর জন্য post-এ বুনে দেওয়ার মতো optional CSV keyword hint।
     //     Blogger নিজের long-tail keyword জানে; admin সরবরাহ করুক।
     keywordsCsv: { type: DataTypes.TEXT, defaultValue: '' },
+    // EN: 'review' = proposed by the SEO robot from Google searches; the scheduler only takes 'pending', so an admin must approve first.
+    // BN: 'review' = Google সার্চ থেকে SEO রোবটের প্রস্তাব; scheduler শুধু 'pending' নেয়, তাই আগে admin-এর অনুমোদন লাগে।
     status: {
-      type: DataTypes.ENUM('pending', 'used', 'failed'),
+      type: DataTypes.ENUM('pending', 'used', 'failed', 'review'),
       defaultValue: 'pending',
     },
     usedAt: { type: DataTypes.DATE, allowNull: true },
