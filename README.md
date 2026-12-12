@@ -60,6 +60,7 @@ See `.env.example` for the canonical list. Required:
 2. IAM → Service accounts → create one → Keys → Add key → JSON. Copy the file to the server (e.g. `/home/inochi/secrets/gsc.json`, mode 600, owner `inochi`).
 3. Search Console → inochieducation.com → Settings → Users and permissions → Add user → the service account's email → **Owner** (needed to submit the sitemap).
 4. Set `GSC_SERVICE_ACCOUNT=/home/inochi/secrets/gsc.json` in `.env` and restart the API.
+   - If Search Console says "email not found" for the service account (it did for us), use the owner's own login instead: create an OAuth client (Desktop app, consent screen published) in the same project, sign in once as the property owner with scope `webmasters` and `access_type=offline`, and save `{"type":"authorized_user","client_id","client_secret","refresh_token"}` as the key file. `GSC_SERVICE_ACCOUNT` accepts either kind. For a URL-prefix property set `GSC_SITE=https://inochieducation.com/`.
 5. Test once: `node -e "require('dotenv').config();require('./helpers/seoRobot').runSeoRobot().then(r=>console.log(r.summary))"`
 
 Suggested titles go into `Inochi-global/content/seo-meta.json` by hand (checked by `node scripts/check-seo-meta.mjs` on every build). History: `logs/seo-robot.jsonl`.
