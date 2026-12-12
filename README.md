@@ -52,6 +52,18 @@ See `.env.example` for the canonical list. Required:
 | `JWT_SECRET` | HMAC secret for issuing/verifying JWTs |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Cloudinary credentials |
 
+## SEO robot (weekly)
+
+`helpers/seoRobot.js` runs every Monday at 10:37 and emails the admin a Bangla report. It always resubmits the sitemap to IndexNow (Bing, Yandex). To add Google data (clicks, pages people skip, "almost there" searches, Badda/local rankings, Claude-written title suggestions, auto-queued blog topics):
+
+1. Google Cloud Console → create a project → enable **Google Search Console API**.
+2. IAM → Service accounts → create one → Keys → Add key → JSON. Copy the file to the server (e.g. `/home/inochi/secrets/gsc.json`, mode 600, owner `inochi`).
+3. Search Console → inochieducation.com → Settings → Users and permissions → Add user → the service account's email → **Owner** (needed to submit the sitemap).
+4. Set `GSC_SERVICE_ACCOUNT=/home/inochi/secrets/gsc.json` in `.env` and restart the API.
+5. Test once: `node -e "require('dotenv').config();require('./helpers/seoRobot').runSeoRobot().then(r=>console.log(r.summary))"`
+
+Suggested titles go into `Inochi-global/content/seo-meta.json` by hand (checked by `node scripts/check-seo-meta.mjs` on every build). History: `logs/seo-robot.jsonl`.
+
 ## Scripts
 
 | Script | What it does |

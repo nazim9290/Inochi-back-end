@@ -255,6 +255,9 @@ app.use((err, req, res, _next) => {
       // EN: Monthly GEO report: does AI search name/cite Inochi? helpers/aiVisibility.js
       // BN: মাসিক GEO রিপোর্ট: AI search-এ Inochi-র নাম/লিংক আসে কি না।
       require('./helpers/aiVisibility').startAiVisibility();
+      // EN: Weekly SEO robot: IndexNow + Search Console report. helpers/seoRobot.js
+      // BN: সাপ্তাহিক SEO রোবট: IndexNow + Search Console রিপোর্ট।
+      require('./helpers/seoRobot').startSeoRobot();
     } catch (e) {
       console.error('[ai-blog] scheduler boot failed:', e?.message || e);
     }
