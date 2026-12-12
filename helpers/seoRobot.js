@@ -95,7 +95,26 @@ function serviceAccount() {
   }
 }
 
+// EN: Two key kinds: a service account (JWT), or the owner's own Google login
+//     ({type:'authorized_user', client_id, client_secret, refresh_token}) when
+//     Search Console refuses to add the service account ("email not found").
+// BN: দুই ধরনের key: service account (JWT), অথবা owner-এর নিজের Google login
+//     (authorized_user + refresh_token), যখন Search Console service account যোগ করতে দেয় না।
 async function googleToken(sa) {
+  if (sa.type === 'authorized_user') {
+    const res = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        client_id: sa.client_id,
+        client_secret: sa.client_secret,
+        refresh_token: sa.refresh_token,
+      }),
+    });
+    if (!res.ok) throw new Error(`Google token ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    return (await res.json()).access_token;
+  }
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
   const now = Math.floor(Date.now() / 1000);
   const unsigned =
