@@ -125,6 +125,9 @@ app.use('/api/contact', strictLimiter);
 app.use('/api/seminer-book', strictLimiter);
 app.use('/api/register', strictLimiter);
 app.use('/api/login', strictLimiter);
+// EN: Application form mails the applicant; POST only so the admin list (GET) is unaffected.
+// BN: Application form আবেদনকারীকে মেইল পাঠায়; শুধু POST, তাই admin-এর GET list আটকাবে না।
+app.post('/api/applications', strictLimiter);
 
 // Health
 app.get('/', (req, res) => {
